@@ -22,7 +22,7 @@ export default function PrivacyPage() {
           <h1 className="text-3xl font-bold mb-8">Privacy Policy</h1>
 
           <div className="prose prose-gray max-w-none space-y-6">
-            <p className="text-sm text-gray-500">Last updated: January 2025</p>
+            <p className="text-sm text-gray-500">Last updated: November 2026</p>
 
             <section>
               <h2 className="text-xl font-semibold mt-8 mb-4">1. Introduction</h2>
@@ -41,6 +41,9 @@ export default function PrivacyPage() {
               </p>
               <p className="text-gray-700 leading-relaxed">
                 - Technical data: Standard server logs including IP addresses, browser type, and access times for security and performance purposes.
+              </p>
+              <p className="text-gray-700 leading-relaxed">
+                - Usage data: Pages visited and time on site, collected through Google Analytics.
               </p>
             </section>
 
@@ -70,21 +73,21 @@ export default function PrivacyPage() {
             <section>
               <h2 className="text-xl font-semibold mt-8 mb-4">5. Cookies</h2>
               <p className="text-gray-700 leading-relaxed">
-                This website uses minimal cookies for essential functionality. We do not use tracking or advertising cookies.
+                This website uses Google Analytics, which sets cookies to measure how visitors use the site. We do not use advertising cookies. You can block or delete cookies in your browser settings.
               </p>
             </section>
 
             <section>
               <h2 className="text-xl font-semibold mt-8 mb-4">6. Third-Party Services</h2>
               <p className="text-gray-700 leading-relaxed">
-                We use Vercel for hosting and Supabase for database services. These services may collect technical data as described in their respective privacy policies.
+                We use Vercel for hosting, Supabase for database services, and Google Analytics for visitor statistics. These services may collect technical data as described in their own privacy policies.
               </p>
             </section>
 
             <section>
               <h2 className="text-xl font-semibold mt-8 mb-4">7. Your Rights</h2>
               <p className="text-gray-700 leading-relaxed">
-                You may request deletion of any data you have submitted. For data requests, please contact us through our GitHub repository.
+                You may request deletion of any data you have submitted. For data requests, please use our <a href="https://www.phaiworks.com/contact" className="text-blue-600 hover:underline">contact form</a>.
               </p>
             </section>
 
@@ -98,7 +101,7 @@ export default function PrivacyPage() {
             <section>
               <h2 className="text-xl font-semibold mt-8 mb-4">9. Contact</h2>
               <p className="text-gray-700 leading-relaxed">
-                For questions about this privacy policy, please open an issue on our GitHub repository.
+                For questions about this privacy policy, please use our <a href="https://www.phaiworks.com/contact" className="text-blue-600 hover:underline">contact form</a>.
               </p>
             </section>
           </div>

@@ -80,26 +80,20 @@ const faqJsonLd = {
 }
 
 async function getChartData() {
-  console.log('=== DEBUG getChartData START ===')
   
-  const { data: runs, error: runsError } = await supabaseAdmin
+  const { data: runs } = await supabaseAdmin
     .from('sb_runs')
     .select('id, model_id, seed, final_score')
     .eq('status', 'completed')
     .order('model_id')
 
-  console.log('Runs count:', runs?.length, 'Runs Error:', runsError)
-
   if (!runs || runs.length === 0) {
-    console.log('No runs found')
     return []
   }
 
-  const { data: models, error: modelsError } = await supabaseAdmin
+  const { data: models } = await supabaseAdmin
     .from('shared_models')
     .select('id, display_name')
-
-  console.log('Models count:', models?.length, 'Models Error:', modelsError)
 
   const modelMap = new Map(models?.map(m => [m.id, m.display_name]) || [])
 
@@ -126,8 +120,6 @@ async function getChartData() {
       runs: data.scores.length
     }))
     .sort((a, b) => b.avgScore - a.avgScore)
-
-  console.log('Final result count:', result.length)
   
   return result
 }
@@ -244,7 +236,7 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: toJsonLd(faqJsonLd) }}
       />
       <div className="flex-1">
-        <div className="p-2 md:p-4">
+        <div className="container mx-auto px-4 pt-4 max-w-4xl">
           <div className="rounded-2xl min-h-80 md:min-h-96 w-full p-6 md:px-16 md:py-12 text-white flex flex-col justify-between relative overflow-hidden">
             <Image
               src="/images/hero.jpg"
@@ -260,21 +252,21 @@ export default async function Home() {
               <p className="text-sm mb-2">Benchmark</p>
               <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">Sarisari-Bench</h1>
               <p className="text-base md:text-lg max-w-2xl leading-relaxed">
-                An AI agent benchmark for managing a sari-sari store in the Philippines.
-                We measure the ability of models to stay coherent and successfully manage
-                a simulated business over 30 days.
+                A benchmark that lets AI models run a small Philippine neighborhood store.
+                Each model runs a simulated store for 30 days, and we compare
+                how much cash it has at the end.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="container mx-auto px-4 py-2 max-w-4xl">
+        <div className="container mx-auto px-4 pt-6 pb-2 max-w-4xl">
           <div className="mb-4">
             <p className="text-gray-600 leading-relaxed">
-              Long-term coherence in agents is more important than ever. We expect AI models to soon take
-              active part in the economy, managing entire businesses. But to do this, they have to stay
-              coherent and efficient over very long time horizons. This is what Sarisari-Bench measures:
-              the ability of models to stay coherent and successfully manage a simulated sari-sari store.
+              AI models are starting to handle real business tasks. Running a business, however, means
+              making good decisions day after day, not just once. Sarisari-Bench tests exactly that:
+              each model restocks products and sets prices in a simulated sari-sari store,
+              and we track whether its decisions stay sensible for the whole 30 days.
             </p>
           </div>
 

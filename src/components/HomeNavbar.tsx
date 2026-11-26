@@ -9,7 +9,7 @@ export function HomeNavbar() {
   return (
     <div className="relative z-10">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold">Sarisari-Bench</h2>
+        <span className="text-xl font-bold">Sarisari-Bench</span>
         <div className="flex-1 h-px bg-white/50 mx-6 hidden md:block"></div>
         <nav className="hidden md:flex space-x-6">
           <Link href="/leaderboard" className="hover:underline">Leaderboard</Link>

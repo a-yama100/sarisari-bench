@@ -64,7 +64,7 @@ export default async function LeaderboardPage() {
               <thead className="bg-orange-100 border-b border-orange-200">
                 <tr>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Rank</th>
-                  <th className="px-6 py-4 text-center text-sm font-semibold text-gray-700">Model</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Model</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Provider</th>
                   <th className="px-6 py-4 text-right text-sm font-semibold text-gray-700">Avg Score</th>
                   <th className="px-6 py-4 text-right text-sm font-semibold text-gray-700">Runs</th>

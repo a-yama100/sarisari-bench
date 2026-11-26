@@ -22,7 +22,7 @@ export default function TermsPage() {
           <h1 className="text-3xl font-bold mb-8">Terms of Service</h1>
 
           <div className="prose prose-gray max-w-none space-y-6">
-            <p className="text-sm text-gray-500">Last updated: January 2025</p>
+            <p className="text-sm text-gray-500">Last updated: November 2026</p>
 
             <section>
               <h2 className="text-xl font-semibold mt-8 mb-4">1. Acceptance of Terms</h2>
@@ -95,7 +95,7 @@ export default function TermsPage() {
             <section>
               <h2 className="text-xl font-semibold mt-8 mb-4">9. Contact</h2>
               <p className="text-gray-700 leading-relaxed">
-                For questions about these terms, please open an issue on our GitHub repository.
+                For questions about these terms, please use our <a href="https://www.phaiworks.com/contact" className="text-blue-600 hover:underline">contact form</a>.
               </p>
             </section>
           </div>

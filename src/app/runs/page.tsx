@@ -49,7 +49,7 @@ export default async function RunsPage() {
                       </td>
                       <td className="px-6 py-4 text-center">
                         <Link href={"/models/" + run.model_id} className="text-blue-600 hover:underline">
-                          {run.models?.display_name || run.model_id}
+                          {run.shared_models?.display_name || run.model_id}
                         </Link>
                       </td>
                       <td className="px-6 py-4 text-right font-mono text-gray-600">{run.seed}</td>

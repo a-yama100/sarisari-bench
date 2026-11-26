@@ -13,7 +13,7 @@ interface RunDetail {
   final_score: number | null;
   started_at: string;
   finished_at: string | null;
-  models?: {
+  shared_models?: {
     display_name: string;
     provider: string;
   };
@@ -105,7 +105,7 @@ export default async function RunDetailPage({ params }: { params: Promise<{ id: 
             <div>
               <p className="text-sm text-gray-500">Model</p>
               <Link href={"/models/" + typedRun.model_id} className="text-base md:text-lg font-semibold text-blue-600 hover:underline">
-                {typedRun.models?.display_name || typedRun.model_id}
+                {typedRun.shared_models?.display_name || typedRun.model_id}
               </Link>
             </div>
             <div>
