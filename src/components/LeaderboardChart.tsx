@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
+import { localePath, type Lang } from '@/lib/i18n'
+import { getContent } from '@/lib/content'
 
 interface ChartDataItem {
   modelId: string
@@ -12,6 +14,7 @@ interface ChartDataItem {
 
 interface LeaderboardChartProps {
   data: ChartDataItem[]
+  lang?: Lang
 }
 
 const COLORS = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899', '#06b6d4', '#84cc16']
@@ -47,13 +50,14 @@ function CustomYAxisTick({ x, y, payload, data, onClickLabel }: CustomTickProps)
   )
 }
 
-export function LeaderboardChart({ data }: LeaderboardChartProps) {
+export function LeaderboardChart({ data, lang = 'en' }: LeaderboardChartProps) {
   const router = useRouter()
+  const t = getContent(lang).charts
 
   if (data.length === 0) {
     return (
       <div className="h-64 flex items-center justify-center bg-gray-100 rounded text-gray-400">
-        No benchmark data yet. Run simulations locally to see results.
+        {t.noData}
       </div>
     )
   }
@@ -61,13 +65,13 @@ export function LeaderboardChart({ data }: LeaderboardChartProps) {
   const handleBarClick = (entry: { name?: string }) => {
     const modelData = data.find(d => d.name === entry.name)
     if (modelData) {
-      router.push('/models/' + modelData.modelId)
+      router.push(localePath(lang, '/models/' + modelData.modelId))
     }
   }
 
   const handleLabelClick = (modelId: string) => {
     if (modelId) {
-      router.push('/models/' + modelId)
+      router.push(localePath(lang, '/models/' + modelId))
     }
   }
 
@@ -98,12 +102,12 @@ export function LeaderboardChart({ data }: LeaderboardChartProps) {
                 )}
               />
               <Tooltip
-                formatter={(value) => ["₱" + String(Number(value).toLocaleString()), 'Avg Score']}
-                labelFormatter={(label) => 'Model: ' + String(label)}
+                formatter={(value) => ["₱" + String(Number(value).toLocaleString()), t.avgScore]}
+                labelFormatter={(label) => t.modelPrefix + String(label)}
               />
               <Bar
                 dataKey="avgScore"
-                name="Average Score"
+                name={t.averageScore}
                 onClick={(data) => handleBarClick(data)}
                 style={{ cursor: 'pointer' }}
               >
@@ -116,7 +120,7 @@ export function LeaderboardChart({ data }: LeaderboardChartProps) {
         </div>
       </div>
       <div className="mt-4 text-center text-sm text-gray-500">
-        Based on {data.reduce((sum, d) => sum + d.runs, 0)} total runs across {data.length} models
+        {t.basedOn(data.reduce((sum, d) => sum + d.runs, 0), data.length)}
       </div>
     </div>
   )

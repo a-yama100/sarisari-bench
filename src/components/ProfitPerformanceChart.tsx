@@ -13,6 +13,8 @@ import {
   ReferenceLine,
   LabelList,
 } from 'recharts'
+import { localePath, type Lang } from '@/lib/i18n'
+import { getContent } from '@/lib/content'
 
 interface ProfitDataItem {
   modelId: string
@@ -24,6 +26,7 @@ interface ProfitDataItem {
 interface ProfitPerformanceChartProps {
   data: ProfitDataItem[]
   initialCash: number
+  lang?: Lang
 }
 
 const COLORS = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899', '#06b6d4', '#84cc16', '#14b8a6', '#f43f5e', '#6366f1', '#a855f7']
@@ -67,13 +70,15 @@ const renderInsideLabel = (props: any) => {
   )
 }
 
-export function ProfitPerformanceChart({ data, initialCash }: ProfitPerformanceChartProps) {
+export function ProfitPerformanceChart({ data, initialCash, lang = 'en' }: ProfitPerformanceChartProps) {
   const router = useRouter()
+  const t = getContent(lang).charts
+  const modelHref = (id: string) => localePath(lang, '/models/' + id)
 
   if (data.length === 0) {
     return (
       <div className="h-64 flex items-center justify-center bg-gray-100 rounded text-gray-400">
-        No benchmark data yet. Run simulations locally to see results.
+        {t.noData}
       </div>
     )
   }
@@ -102,7 +107,7 @@ export function ProfitPerformanceChart({ data, initialCash }: ProfitPerformanceC
       <g 
         transform={"translate(" + x + "," + y + ")"}
         style={{ cursor: 'pointer' }}
-        onClick={() => modelData && router.push('/models/' + modelData.modelId)}
+        onClick={() => modelData && router.push(modelHref(modelData.modelId))}
       >
         <text
           x={-5}
@@ -143,13 +148,13 @@ export function ProfitPerformanceChart({ data, initialCash }: ProfitPerformanceC
                 tick={<CustomYAxisTick />}
               />
               <Tooltip
-                formatter={(value) => [Number(value).toFixed(1) + '%', 'Return']}
-                labelFormatter={(label) => 'Model: ' + String(label)}
+                formatter={(value) => [Number(value).toFixed(1) + '%', t.returnLabel]}
+                labelFormatter={(label) => t.modelPrefix + String(label)}
               />
               <ReferenceLine x={100} stroke="#9ca3af" strokeDasharray="3 3" />
               <Bar
                 dataKey="profitPercent"
-                name="Return on Investment"
+                name={t.roiName}
                 style={{ cursor: 'pointer' }}
                 radius={[0, 4, 4, 0]}
               >
@@ -157,7 +162,7 @@ export function ProfitPerformanceChart({ data, initialCash }: ProfitPerformanceC
                   <Cell 
                     key={entry.modelId} 
                     fill={COLORS[index % COLORS.length]}
-                    onClick={() => router.push('/models/' + entry.modelId)}
+                    onClick={() => router.push(modelHref(entry.modelId))}
                   />
                 ))}
                 <LabelList 
@@ -181,11 +186,11 @@ export function ProfitPerformanceChart({ data, initialCash }: ProfitPerformanceC
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-200">
-              <th className="text-center py-2 px-3 font-semibold text-gray-700">Rank</th>
-              <th className="text-center py-2 px-3 font-semibold text-gray-700">Model</th>
-              <th className="text-center py-2 px-3 font-semibold text-gray-700">Final Cash (₱)</th>
-              <th className="text-center py-2 px-3 font-semibold text-gray-700">Return</th>
-              <th className="text-center py-2 px-3 font-semibold text-gray-700">Profit (₱)</th>
+              <th className="text-center py-2 px-3 font-semibold text-gray-700">{t.rank}</th>
+              <th className="text-center py-2 px-3 font-semibold text-gray-700">{t.model}</th>
+              <th className="text-center py-2 px-3 font-semibold text-gray-700">{t.finalCash}</th>
+              <th className="text-center py-2 px-3 font-semibold text-gray-700">{t.returnLabel}</th>
+              <th className="text-center py-2 px-3 font-semibold text-gray-700">{t.profit}</th>
             </tr>
           </thead>
           <tbody>
@@ -196,7 +201,7 @@ export function ProfitPerformanceChart({ data, initialCash }: ProfitPerformanceC
                 <tr
                   key={item.modelId}
                   className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors"
-                  onClick={() => router.push('/models/' + item.modelId)}
+                  onClick={() => router.push(modelHref(item.modelId))}
                 >
                   <td className="py-2 px-3 text-center text-gray-500">{index + 1}</td>
                   <td className="py-2 px-3 text-left">
@@ -226,7 +231,7 @@ export function ProfitPerformanceChart({ data, initialCash }: ProfitPerformanceC
       </div>
       
       <div className="mt-4 text-xs text-gray-500 text-center">
-        Initial cash: {formatPeso(initialCash)} (100%)
+        {t.initialCash(formatPeso(initialCash))}
       </div>
     </div>
   )

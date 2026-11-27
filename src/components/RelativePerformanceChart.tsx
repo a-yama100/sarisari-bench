@@ -12,6 +12,8 @@ import {
   Cell,
   LabelList,
 } from 'recharts'
+import { localePath, type Lang } from '@/lib/i18n'
+import { getContent } from '@/lib/content'
 
 interface PerformanceDataItem {
   modelId: string
@@ -22,17 +24,19 @@ interface PerformanceDataItem {
 
 interface RelativePerformanceChartProps {
   data: PerformanceDataItem[]
+  lang?: Lang
 }
 
 const COLORS = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899', '#06b6d4', '#84cc16', '#14b8a6', '#f43f5e', '#6366f1', '#a855f7']
 
-export function RelativePerformanceChart({ data }: RelativePerformanceChartProps) {
+export function RelativePerformanceChart({ data, lang = 'en' }: RelativePerformanceChartProps) {
   const router = useRouter()
+  const t = getContent(lang).charts
 
   if (data.length === 0) {
     return (
       <div className="h-64 flex items-center justify-center bg-gray-100 rounded text-gray-400">
-        No benchmark data yet. Run simulations locally to see results.
+        {t.noData}
       </div>
     )
   }
@@ -68,12 +72,12 @@ export function RelativePerformanceChart({ data }: RelativePerformanceChartProps
                 tick={{ fontSize: 12, fontWeight: 500, fill: '#3b82f6', cursor: 'pointer' }}
               />
               <Tooltip
-                formatter={(value) => [Number(value).toFixed(1) + '%', 'Performance']}
-                labelFormatter={(label) => 'Model: ' + String(label)}
+                formatter={(value) => [Number(value).toFixed(1) + '%', t.performance]}
+                labelFormatter={(label) => t.modelPrefix + String(label)}
               />
               <Bar
                 dataKey="relativePercent"
-                name="Relative Performance"
+                name={t.relativePerformance}
                 style={{ cursor: 'pointer' }}
                 radius={[0, 4, 4, 0]}
               >
@@ -81,7 +85,7 @@ export function RelativePerformanceChart({ data }: RelativePerformanceChartProps
                   <Cell 
                     key={entry.modelId} 
                     fill={COLORS[index % COLORS.length]}
-                    onClick={() => router.push('/models/' + entry.modelId)}
+                    onClick={() => router.push(localePath(lang, '/models/' + entry.modelId))}
                   />
                 ))}
                 <LabelList 
@@ -101,10 +105,10 @@ export function RelativePerformanceChart({ data }: RelativePerformanceChartProps
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-200">
-              <th className="text-left py-2 px-3 font-semibold text-gray-700">Rank</th>
-              <th className="text-left py-2 px-3 font-semibold text-gray-700">Model</th>
-              <th className="text-right py-2 px-3 font-semibold text-gray-700">Score (₱)</th>
-              <th className="text-right py-2 px-3 font-semibold text-gray-700">Performance</th>
+              <th className="text-left py-2 px-3 font-semibold text-gray-700">{t.rank}</th>
+              <th className="text-left py-2 px-3 font-semibold text-gray-700">{t.model}</th>
+              <th className="text-right py-2 px-3 font-semibold text-gray-700">{t.score}</th>
+              <th className="text-right py-2 px-3 font-semibold text-gray-700">{t.performance}</th>
             </tr>
           </thead>
           <tbody>
@@ -112,7 +116,7 @@ export function RelativePerformanceChart({ data }: RelativePerformanceChartProps
               <tr
                 key={item.modelId}
                 className="border-b border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors"
-                onClick={() => router.push('/models/' + item.modelId)}
+                onClick={() => router.push(localePath(lang, '/models/' + item.modelId))}
               >
                 <td className="py-2 px-3 text-gray-500">{index + 1}</td>
                 <td className="py-2 px-3">

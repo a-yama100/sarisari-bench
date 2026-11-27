@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { RunChartsWrapper } from '@/components/RunChartsWrapper';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { localePath, type Lang } from '@/lib/i18n';
+import { dateLocale, getContent, statusLabel } from '@/lib/content';
 
 interface RunDetail {
   id: string;
@@ -29,8 +31,9 @@ interface DailyMetric {
   stockouts: number;
 }
 
-export default async function RunDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export async function RunDetailPage({ lang, id }: { lang: Lang; id: string }) {
+  const content = getContent(lang);
+  const t = content.runDetail;
 
   const { data: run, error: runError } = await supabase
     .from('sb_runs')
@@ -47,16 +50,16 @@ export default async function RunDetailPage({ params }: { params: Promise<{ id: 
   if (runError || !run) {
     return (
       <main className="min-h-screen bg-gradient-to-b from-amber-50 to-orange-50 flex flex-col">
-        <Navbar />
+        <Navbar lang={lang} />
         <div className="flex-1 max-w-4xl mx-auto p-8">
           <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
-            <p className="text-red-600 text-lg">Run not found</p>
-            <Link href="/runs" className="text-orange-600 hover:underline mt-4 inline-block">
-              Back to Runs
+            <p className="text-red-600 text-lg">{t.notFound}</p>
+            <Link href={localePath(lang, '/runs')} className="text-orange-600 hover:underline mt-4 inline-block">
+              {t.back}
             </Link>
           </div>
         </div>
-        <Footer />
+        <Footer lang={lang} />
       </main>
     );
   }
@@ -72,7 +75,7 @@ export default async function RunDetailPage({ params }: { params: Promise<{ id: 
   };
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleString();
+    return new Date(dateStr).toLocaleString(dateLocale(lang));
   };
 
   const formatPeso = (value: number) => {
@@ -88,36 +91,37 @@ export default async function RunDetailPage({ params }: { params: Promise<{ id: 
   const totalProfit = typedMetrics.reduce((sum, m) => sum + (m.profit || 0), 0);
   const totalStockouts = typedMetrics.reduce((sum, m) => sum + (m.stockouts || 0), 0);
   const statusClass = statusColors[typedRun.status] || 'bg-gray-100';
+  const statusText = statusLabel(lang, typedRun.status);
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-amber-50 to-orange-50 flex flex-col">
-      <Navbar />
+      <Navbar lang={lang} />
       <div className="flex-1 max-w-4xl mx-auto p-4 md:p-8">
         <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8 mb-8">
           <div className="flex items-center justify-between mb-6">
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-800">Run Details</h1>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-800">{content.h1.runDetail}</h1>
             <span className={statusClass + " px-3 py-1 rounded-full text-sm font-medium"}>
-              {typedRun.status}
+              {statusText}
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
             <div>
-              <p className="text-sm text-gray-500">Model</p>
-              <Link href={"/models/" + typedRun.model_id} className="text-base md:text-lg font-semibold text-blue-600 hover:underline">
+              <p className="text-sm text-gray-500">{t.model}</p>
+              <Link href={localePath(lang, "/models/" + typedRun.model_id)} className="text-base md:text-lg font-semibold text-blue-600 hover:underline">
                 {typedRun.shared_models?.display_name || typedRun.model_id}
               </Link>
             </div>
             <div>
-              <p className="text-sm text-gray-500">Seed</p>
+              <p className="text-sm text-gray-500">{t.seed}</p>
               <p className="text-base md:text-lg font-semibold text-gray-800">{typedRun.seed}</p>
             </div>
             <div>
-              <p className="text-sm text-gray-500">Days</p>
+              <p className="text-sm text-gray-500">{t.days}</p>
               <p className="text-base md:text-lg font-semibold text-gray-800">{typedRun.horizon_days}</p>
             </div>
             <div>
-              <p className="text-sm text-gray-500">Final Score</p>
+              <p className="text-sm text-gray-500">{t.finalScore}</p>
               <p className="text-base md:text-lg font-semibold text-orange-600">
                 {typedRun.final_score !== null ? formatPeso(typedRun.final_score) : '-'}
               </p>
@@ -126,11 +130,11 @@ export default async function RunDetailPage({ params }: { params: Promise<{ id: 
 
           <div className="grid grid-cols-2 gap-4 md:gap-6 text-sm text-gray-600">
             <div>
-              <p className="text-gray-500">Started</p>
+              <p className="text-gray-500">{t.started}</p>
               <p>{formatDate(typedRun.started_at)}</p>
             </div>
             <div>
-              <p className="text-gray-500">Finished</p>
+              <p className="text-gray-500">{t.finished}</p>
               <p>{typedRun.finished_at ? formatDate(typedRun.finished_at) : '-'}</p>
             </div>
           </div>
@@ -138,41 +142,41 @@ export default async function RunDetailPage({ params }: { params: Promise<{ id: 
 
         {typedMetrics.length > 0 ? (
           <>
-            <RunChartsWrapper metrics={typedMetrics} />
+            <RunChartsWrapper metrics={typedMetrics} lang={lang} />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 md:gap-4 mb-8">
               <div className="bg-white rounded-xl shadow p-4 md:p-6 text-center">
-                <p className="text-xs md:text-sm text-gray-500">Total Revenue</p>
+                <p className="text-xs md:text-sm text-gray-500">{t.totalRevenue}</p>
                 <p className="text-lg md:text-2xl font-bold text-green-600">{formatPeso(totalRevenue)}</p>
               </div>
               <div className="bg-white rounded-xl shadow p-4 md:p-6 text-center">
-                <p className="text-xs md:text-sm text-gray-500">Total Profit</p>
+                <p className="text-xs md:text-sm text-gray-500">{t.totalProfit}</p>
                 <p className="text-lg md:text-2xl font-bold text-blue-600">{formatPeso(totalProfit)}</p>
               </div>
               <div className="bg-white rounded-xl shadow p-4 md:p-6 text-center">
-                <p className="text-xs md:text-sm text-gray-500">Total Stockouts</p>
+                <p className="text-xs md:text-sm text-gray-500">{t.totalStockouts}</p>
                 <p className="text-lg md:text-2xl font-bold text-red-600">{totalStockouts}</p>
               </div>
             </div>
 
             <div className="bg-white rounded-2xl shadow-lg p-4 md:p-8">
-              <h2 className="text-xl font-bold text-gray-800 mb-6">Daily Metrics</h2>
+              <h2 className="text-xl font-bold text-gray-800 mb-6">{t.dailyMetrics}</h2>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[600px]">
                   <thead>
                     <tr className="border-b border-gray-200">
-                      <th className="py-3 px-4 text-left text-sm font-semibold text-gray-600">Day</th>
-                      <th className="py-3 px-4 text-center text-sm font-semibold text-gray-600">Cash</th>
-                      <th className="py-3 px-4 text-center text-sm font-semibold text-gray-600">Revenue</th>
-                      <th className="py-3 px-4 text-center text-sm font-semibold text-gray-600">Profit</th>
-                      <th className="py-3 px-4 text-center text-sm font-semibold text-gray-600">Inventory</th>
-                      <th className="py-3 px-4 text-center text-sm font-semibold text-gray-600">Stockouts</th>
+                      <th className="py-3 px-4 text-left text-sm font-semibold text-gray-600">{t.day}</th>
+                      <th className="py-3 px-4 text-center text-sm font-semibold text-gray-600">{t.cash}</th>
+                      <th className="py-3 px-4 text-center text-sm font-semibold text-gray-600">{t.revenue}</th>
+                      <th className="py-3 px-4 text-center text-sm font-semibold text-gray-600">{t.profit}</th>
+                      <th className="py-3 px-4 text-center text-sm font-semibold text-gray-600">{t.inventory}</th>
+                      <th className="py-3 px-4 text-center text-sm font-semibold text-gray-600">{t.stockouts}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {typedMetrics.map((metric) => (
                       <tr key={metric.id} className="border-b border-gray-100 hover:bg-orange-50">
-                        <td className="py-3 px-4 font-medium text-gray-800">Day {metric.day}</td>
+                        <td className="py-3 px-4 font-medium text-gray-800">{t.dayN(metric.day)}</td>
                         <td className="py-3 px-4 text-right font-mono text-gray-600">{formatPeso(metric.cash)}</td>
                         <td className="py-3 px-4 text-right font-mono text-green-600">{formatPeso(metric.revenue)}</td>
                         <td className="py-3 px-4 text-right font-mono text-blue-600">{formatPeso(metric.profit)}</td>
@@ -187,11 +191,11 @@ export default async function RunDetailPage({ params }: { params: Promise<{ id: 
           </>
         ) : (
           <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
-            <p className="text-gray-500">No metrics available yet. Run is {typedRun.status}.</p>
+            <p className="text-gray-500">{t.noMetrics(lang === 'ja' ? statusText : typedRun.status)}</p>
           </div>
         )}
       </div>
-      <Footer />
+      <Footer lang={lang} />
     </main>
   );
 }

@@ -2,8 +2,8 @@ import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
-
-export const revalidate = 60
+import { localePath, type Lang } from '@/lib/i18n'
+import { getContent } from '@/lib/content'
 
 interface ModelStats {
   id: string;
@@ -19,7 +19,10 @@ const formatNumber = (value: number | null) => {
   return "₱" + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
-export default async function LeaderboardPage() {
+export async function LeaderboardPage({ lang }: { lang: Lang }) {
+  const content = getContent(lang)
+  const t = content.leaderboard
+
   const { data: models } = await supabase
     .from('shared_models')
     .select('id, display_name, provider')
@@ -54,20 +57,20 @@ export default async function LeaderboardPage() {
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-amber-50 to-orange-50 flex flex-col">
-      <Navbar />
+      <Navbar lang={lang} />
       <div className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
-        <h1 className="text-3xl font-bold mb-8 text-gray-800">Leaderboard</h1>
-        
+        <h1 className="text-3xl font-bold mb-8 text-gray-800">{content.h1.leaderboard}</h1>
+
         <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[500px]">
               <thead className="bg-orange-100 border-b border-orange-200">
                 <tr>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Rank</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Model</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">Provider</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-gray-700">Avg Score</th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-gray-700">Runs</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">{t.rank}</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">{t.model}</th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">{t.provider}</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-gray-700">{t.avgScore}</th>
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-gray-700">{t.runs}</th>
                 </tr>
               </thead>
               <tbody>
@@ -77,7 +80,7 @@ export default async function LeaderboardPage() {
                       {model.avg_score !== null ? index + 1 : '-'}
                     </td>
                     <td className="px-6 py-4">
-                      <Link href={"/models/" + model.id} className="text-orange-600 hover:underline font-medium">
+                      <Link href={localePath(lang, "/models/" + model.id)} className="text-orange-600 hover:underline font-medium">
                         {model.display_name}
                       </Link>
                     </td>
@@ -92,12 +95,12 @@ export default async function LeaderboardPage() {
             </table>
           </div>
         </div>
-        
+
         <p className="mt-6 text-gray-500 text-sm text-center">
-          Rankings based on average final cash balance after 30-day simulations.
+          {t.note}
         </p>
       </div>
-      <Footer />
+      <Footer lang={lang} />
     </main>
   )
 }

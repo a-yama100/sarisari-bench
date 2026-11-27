@@ -2,10 +2,12 @@ import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
+import { localePath, type Lang } from '@/lib/i18n'
+import { backendLabel, getContent } from '@/lib/content'
 
-export const revalidate = 60
+export async function ModelsPage({ lang }: { lang: Lang }) {
+  const content = getContent(lang)
 
-export default async function ModelsPage() {
   const { data: models } = await supabase
     .from('shared_models')
     .select('*')
@@ -13,14 +15,14 @@ export default async function ModelsPage() {
 
   return (
     <main className="min-h-screen bg-white text-gray-900 flex flex-col">
-      <Navbar />
+      <Navbar lang={lang} />
       <div className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
-        <h1 className="text-3xl font-bold mb-8">Models</h1>
+        <h1 className="text-3xl font-bold mb-8">{content.h1.models}</h1>
         <div className="grid md:grid-cols-2 gap-6">
           {models?.map((model) => (
             <Link
               key={model.id}
-              href={'/models/' + model.id}
+              href={localePath(lang, '/models/' + model.id)}
               className="block p-6 bg-gray-50 border border-gray-200 rounded-lg hover:border-gray-400 transition"
             >
               <div className="flex items-center justify-between mb-2">
@@ -31,19 +33,19 @@ export default async function ModelsPage() {
                     ? 'bg-blue-100 text-blue-700'
                     : 'bg-green-100 text-green-700')
                 }>
-                  {model.backend_type}
+                  {backendLabel(lang, model.backend_type)}
                 </span>
               </div>
               <p className="text-gray-500 text-sm mb-2">{model.provider}</p>
               <p className="text-gray-600 text-sm">{model.notes}</p>
               <div className="mt-4 text-gray-500 text-sm">
-                Context: {model.context_length?.toLocaleString()} tokens
+                {content.models.context(model.context_length?.toLocaleString() ?? '')}
               </div>
             </Link>
           ))}
         </div>
       </div>
-      <Footer />
+      <Footer lang={lang} />
     </main>
   )
 }

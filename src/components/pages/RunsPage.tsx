@@ -2,8 +2,8 @@ import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
-
-export const revalidate = 60
+import { localePath, type Lang } from '@/lib/i18n'
+import { dateLocale, getContent, statusLabel } from '@/lib/content'
 
 // Format number as PHP currency
 const formatPeso = (value: number | null) => {
@@ -11,7 +11,10 @@ const formatPeso = (value: number | null) => {
   return '₱' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
-export default async function RunsPage() {
+export async function RunsPage({ lang }: { lang: Lang }) {
+  const content = getContent(lang)
+  const t = content.runs
+
   const { data: runs } = await supabase
     .from('sb_runs')
     .select('*, shared_models(display_name)')
@@ -20,35 +23,35 @@ export default async function RunsPage() {
 
   return (
     <main className="min-h-screen bg-white text-gray-900 flex flex-col">
-      <Navbar />
+      <Navbar lang={lang} />
       <div className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
-        <h1 className="text-3xl font-bold mb-8">All Runs</h1>
-        
+        <h1 className="text-3xl font-bold mb-8">{content.h1.runs}</h1>
+
         {runs && runs.length > 0 ? (
           <div className="border border-gray-200 rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[700px]">
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
-                    <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">Run ID</th>
-                    <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">Model</th>
-                    <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">Seed</th>
-                    <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">Days</th>
-                    <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">Status</th>
-                    <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">Final Score</th>
-                    <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">Date</th>
+                    <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">{t.runId}</th>
+                    <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">{t.model}</th>
+                    <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">{t.seed}</th>
+                    <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">{t.days}</th>
+                    <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">{t.status}</th>
+                    <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">{t.finalScore}</th>
+                    <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">{t.date}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {runs.map((run) => (
                     <tr key={run.id} className="border-b border-gray-100 hover:bg-gray-50">
                       <td className="px-6 py-4 text-center">
-                        <Link href={"/runs/" + run.id} className="text-blue-600 hover:underline">
+                        <Link href={localePath(lang, "/runs/" + run.id)} className="text-blue-600 hover:underline">
                           {run.id.slice(0, 8)}...
                         </Link>
                       </td>
                       <td className="px-6 py-4 text-center">
-                        <Link href={"/models/" + run.model_id} className="text-blue-600 hover:underline">
+                        <Link href={localePath(lang, "/models/" + run.model_id)} className="text-blue-600 hover:underline">
                           {run.shared_models?.display_name || run.model_id}
                         </Link>
                       </td>
@@ -59,14 +62,14 @@ export default async function RunsPage() {
                           run.status === 'completed' ? 'bg-green-100 text-green-700' :
                           run.status === 'running' ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-600'
                         )}>
-                          {run.status}
+                          {statusLabel(lang, run.status)}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-right font-mono text-gray-600">
                         {formatPeso(run.final_score)}
                       </td>
                       <td className="px-6 py-4 text-right text-gray-500">
-                        {new Date(run.started_at).toLocaleDateString()}
+                        {new Date(run.started_at).toLocaleDateString(dateLocale(lang))}
                       </td>
                     </tr>
                   ))}
@@ -76,14 +79,14 @@ export default async function RunsPage() {
           </div>
         ) : (
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 text-center">
-            <p className="text-gray-500 mb-2">No runs yet.</p>
+            <p className="text-gray-500 mb-2">{t.empty}</p>
             <p className="text-gray-400 text-sm">
-              Benchmark runs will appear here once executed.
+              {t.emptyNote}
             </p>
           </div>
         )}
       </div>
-      <Footer />
+      <Footer lang={lang} />
     </main>
   )
 }
