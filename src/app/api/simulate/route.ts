@@ -8,6 +8,10 @@ import { rateLimit, clientIp, TOO_MANY } from '@/lib/security/rateLimit';
 const MAX_HORIZON_DAYS = 30;
 const MAX_INITIAL_CASH = 10_000_000;
 const MAX_MODEL_ID_LENGTH = 100;
+// AI を使う実行の、サイト全体の1日（直近24時間）の上限（2026-12-27）
+// IP ごとの制限だけでは、多数の IP に分散した大量のアクセスを止められないため
+const SITE_DAILY_AI_RUNS = 20;
+const DAILY_LIMIT = { error: '本日の AI の実行回数の上限に達しました。明日以降に改めてお試しください。 / The daily limit for AI runs has been reached. Please try again tomorrow.' };
 
 export async function POST(request: NextRequest) {
   try {
@@ -42,6 +46,11 @@ export async function POST(request: NextRequest) {
     }
     if (typeof useAI !== 'boolean') {
       return NextResponse.json({ error: 'Invalid useAI' }, { status: 400 });
+    }
+
+    // AI を呼び出す実行だけ、サイト全体の1日の回数を数える（値の確かめのあと、記録を作る前）
+    if (useAI && !(await rateLimit('simulate:site:ai', 86400, SITE_DAILY_AI_RUNS))) {
+      return NextResponse.json(DAILY_LIMIT, { status: 429 });
     }
 
     // Create a new run record
