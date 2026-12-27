@@ -187,7 +187,7 @@ export const CONTENT = {
       },
       models: {
         title: 'モデル一覧',
-        description: 'Sarisari-Bench で評価したAIモデルの一覧です。各AIモデルの提供元やコンテキスト長などを掲載しています。',
+        description: 'Sarisari-Bench で評価したAIモデルの一覧です。各AIモデルの提供元を掲載し、モデルごとの最近の実行結果も確認できます。',
       },
       modelDetail: {
         title: 'モデルの詳細',
