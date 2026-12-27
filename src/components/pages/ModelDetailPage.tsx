@@ -49,18 +49,10 @@ export async function ModelDetailPage({ lang, id }: { lang: Lang; id: string }) 
               {backendLabel(lang, model.backend_type)}
             </span>
           </div>
-          <div className="grid md:grid-cols-3 gap-4 text-sm">
+          <div className="text-sm">
             <div>
               <span className="text-gray-500">{t.provider}</span>
               <span className="ml-2 text-gray-900">{model.provider}</span>
-            </div>
-            <div>
-              <span className="text-gray-500">{t.contextLength}</span>
-              <span className="ml-2 text-gray-900">{model.context_length?.toLocaleString()} {t.tokens}</span>
-            </div>
-            <div>
-              <span className="text-gray-500">{t.notes}</span>
-              <span className="ml-2 text-gray-900">{model.notes || '-'}</span>
             </div>
           </div>
         </div>

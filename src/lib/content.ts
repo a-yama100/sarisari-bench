@@ -83,14 +83,8 @@ export const CONTENT = {
       runs: '実行回数',
       note: '順位は、30日間の経営を終えた時点の現金残高の平均で決めています。',
     },
-    models: {
-      context: (n: string) => `コンテキスト長：${n} トークン`,
-    },
     modelDetail: {
       provider: '提供元：',
-      contextLength: 'コンテキスト長：',
-      tokens: 'トークン',
-      notes: 'メモ：',
       recentRuns: '最近の実行結果',
       runId: '実行ID',
       seed: 'シード',
@@ -247,7 +241,7 @@ export const CONTENT = {
       heroLead:
         'A benchmark that lets AI models run a small Philippine neighborhood store. Each model runs a simulated store for 30 days, and we compare how much cash it has at the end.',
       intro:
-        'AI models are starting to handle real business tasks. Running a business, however, means making good decisions day after day, not just once. Sarisari-Bench tests exactly that: each model restocks products and sets prices in a simulated sari-sari store, and we track whether its decisions stay sensible for the whole 30 days.',
+        'AI models are starting to handle real business tasks. Running a business, however, means making good decisions day after day, not just once. Sarisari-Bench tests exactly that: each model decides which products to restock, and how many, every day in a simulated sari-sari store. Selling prices are fixed. We track whether its decisions stay sensible for the whole 30 days.',
       roiTitle: 'Final Cash vs. Starting Capital',
       roiNote: (cash: string) => `Final cash as a percentage of the starting capital of ₱${cash} (click to view the model's details)`,
       cashTitle: 'Cash Balance Over Time',
@@ -297,14 +291,8 @@ export const CONTENT = {
       runs: 'Runs',
       note: 'Rankings based on average final cash balance after 30-day simulations.',
     },
-    models: {
-      context: (n: string) => `Context: ${n} tokens`,
-    },
     modelDetail: {
       provider: 'Provider:',
-      contextLength: 'Context Length:',
-      tokens: 'tokens',
-      notes: 'Notes:',
       recentRuns: 'Recent Runs',
       runId: 'Run ID',
       seed: 'Seed',

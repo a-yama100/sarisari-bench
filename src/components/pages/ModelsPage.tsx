@@ -36,11 +36,7 @@ export async function ModelsPage({ lang }: { lang: Lang }) {
                   {backendLabel(lang, model.backend_type)}
                 </span>
               </div>
-              <p className="text-gray-500 text-sm mb-2">{model.provider}</p>
-              <p className="text-gray-600 text-sm">{model.notes}</p>
-              <div className="mt-4 text-gray-500 text-sm">
-                {content.models.context(model.context_length?.toLocaleString() ?? '')}
-              </div>
+              <p className="text-gray-500 text-sm">{model.provider}</p>
             </Link>
           ))}
         </div>
