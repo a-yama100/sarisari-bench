@@ -144,6 +144,7 @@ export const CONTENT = {
       running: '実行中',
       pending: '待機中',
       failed: '失敗',
+      excluded: '集計対象外',
     } as Record<string, string>,
     backend: {
       api: 'API',

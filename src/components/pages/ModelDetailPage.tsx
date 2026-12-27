@@ -29,6 +29,8 @@ export async function ModelDetailPage({ lang, id }: { lang: Lang; id: string }) 
     .from('sb_runs')
     .select('*')
     .eq('model_id', id)
+    // 集計から外した実行（excluded）は一覧に出さない
+    .neq('status', 'excluded')
     .order('created_at', { ascending: false })
     .limit(10)
 

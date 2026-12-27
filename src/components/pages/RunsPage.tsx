@@ -18,7 +18,9 @@ export async function RunsPage({ lang }: { lang: Lang }) {
   const { data: runs } = await supabase
     .from('sb_runs')
     .select('*, shared_models(display_name)')
-    .order('started_at', { ascending: false })
+    // 集計から外した実行（excluded）は一覧に出さない
+    .neq('status', 'excluded')
+    .order('created_at', { ascending: false })
     .limit(50)
 
   return (
@@ -69,7 +71,7 @@ export async function RunsPage({ lang }: { lang: Lang }) {
                         {formatPeso(run.final_score)}
                       </td>
                       <td className="px-6 py-4 text-right text-gray-500">
-                        {new Date(run.started_at).toLocaleDateString(dateLocale(lang))}
+                        {new Date(run.created_at).toLocaleDateString(dateLocale(lang))}
                       </td>
                     </tr>
                   ))}

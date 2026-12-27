@@ -13,7 +13,7 @@ interface RunDetail {
   horizon_days: number;
   status: string;
   final_score: number | null;
-  started_at: string;
+  created_at: string;
   finished_at: string | null;
   shared_models?: {
     display_name: string;
@@ -131,7 +131,7 @@ export async function RunDetailPage({ lang, id }: { lang: Lang; id: string }) {
           <div className="grid grid-cols-2 gap-4 md:gap-6 text-sm text-gray-600">
             <div>
               <p className="text-gray-500">{t.started}</p>
-              <p>{formatDate(typedRun.started_at)}</p>
+              <p>{formatDate(typedRun.created_at)}</p>
             </div>
             <div>
               <p className="text-gray-500">{t.finished}</p>
